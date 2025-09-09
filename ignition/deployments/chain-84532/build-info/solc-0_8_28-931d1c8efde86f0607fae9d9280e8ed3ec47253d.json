@@ -1,0 +1,42 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-931d1c8efde86f0607fae9d9280e8ed3ec47253d",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/MyERC1155.sol": "project/contracts/MyERC1155.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/interfaces/ERC1155.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ninterface ERC1155 {\n    event TransferSingle(\n        address indexed operator,\n        address indexed from,\n        address indexed to,\n        uint256 id,\n        uint256 value\n    );\n\n    function balanceOf(address account, uint256 id) external view returns (uint256);\n\n    function safeTransferFrom(\n        address from,\n        address to,\n        uint256 id,\n        uint256 amount\n    ) external;\n}\n"
+      },
+      "project/contracts/MyERC1155.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\nimport \"./interfaces/ERC1155.sol\";\n\ncontract MyERC1155 is ERC1155 {\n    mapping(uint256 => mapping(address => uint256)) private _balances;\n\n    function mint(address to, uint256 id, uint256 amount) external {\n        require(to != address(0), \"Can't mint to zero address\");\n\n        _balances[id][to] += amount;\n\n        emit TransferSingle(msg.sender, address(0), to, id, amount);\n    }\n\n    function balanceOf(address account, uint256 id) public view override returns (uint256) {\n        return _balances[id][account];\n    }\n\n    function safeTransferFrom(\n        address from,\n        address to,\n        uint256 id,\n        uint256 amount\n    ) public override {\n        require(from == msg.sender, \"Not owner\");\n        require(to != address(0), \"Zero address\");\n        require(_balances[id][from] >= amount, \"Not enough tokens\");\n\n        _balances[id][from] -= amount;\n        _balances[id][to] += amount;\n\n        emit TransferSingle(msg.sender, from, to, id, amount);\n    }\n}\n"
+      }
+    }
+  }
+}
